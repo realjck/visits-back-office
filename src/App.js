@@ -1,6 +1,7 @@
 import './App.css';
 import {useEffect, useState} from "react";
 import VisitRow from './components/VisitRow'
+import PasswordGate from './components/PasswordGate'
 import moment from 'moment/moment';
 import { ReactComponent as Arrow } from './arrow.svg';
 
@@ -10,21 +11,25 @@ function App(){
   const [visitors, setVisitors] = useState();
   const [visitRows, setVisitRows] = useState([]);
 
+  const [apiUrl, setApiUrl] = useState();
+
   const [sortState, setSortState] = useState(0);// méthode de tri>> 0,1 date // 2,3 nom // 4,5 duration //...
   // behave
   useEffect(() => {
+    if (!apiUrl) return;
+
     // Récupération du premier JSON
-    fetch('https://x8ki-letl-twmt.n7.xano.io/api:4rpcKqQg/visits')
+    fetch(`${apiUrl}/visits`)
       .then(response => response.json())
       .then(jsonData => setVisits(jsonData))
       .catch(error => console.log(error));
 
     // Récupération du deuxième JSON
-    fetch('https://x8ki-letl-twmt.n7.xano.io/api:4rpcKqQg/visitors')
+    fetch(`${apiUrl}/visitors`)
       .then(response => response.json())
       .then(jsonData => setVisitors(jsonData))
       .catch(error => console.log(error));
-  }, []);
+  }, [apiUrl]);
 
   useEffect(() => {
     // Vérifier si les deux JSON sont chargés, puis les convertir en visitRows
@@ -120,6 +125,17 @@ function App(){
   }
 
   // render
+  if (!apiUrl) {
+    return (
+      <div className='container'>
+        <div className='back-office-header'>
+          <h1>visits back-office</h1>
+        </div>
+        <PasswordGate onUnlock={setApiUrl}/>
+      </div>
+    );
+  }
+
   return (
     <div>
         <div className='container'>
